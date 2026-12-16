@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake is all you need · CSS</title>
+<style>
+body {
+  background: #f6f5ee;
+  color: #181917;
+  font: 16px monospace;
+  text-align: center;
+  margin: 5vh auto;
+}
+main {
+  display: grid;
+  grid-template: repeat(16, 1fr) / repeat(16, 1fr);
+  margin: 2em auto;
+  width: min(90vw, 65vh);
+  aspect-ratio: 1;
+  border: 1px solid;
+  --dx: 0;
+  --dy: 0;
+}
+label { display: inline-block; padding: 1em; cursor: pointer }
+label:has(:checked), button { background: #181917; color: #fff }
+button { border: 0; padding: 1em; font: inherit; cursor: pointer }
+
+/* Выбранная кнопка изменяет только одну из двух координат. */
+body:has(#d:checked) main { --dx: 1 }
+body:has(#s:checked) main { --dy: 1 }
+body:has(#a:checked) main { --dx: -1 }
+body:has(#w:checked) main { --dy: -1 }
+
+i {
+  grid-area: var(--y) / var(--x);
+  background: currentColor;
+  margin: 1px;
+}
+.food { background: #ed432d; border-radius: 100% }
+
+/* Браузер вычисляет calc как целое число, которое JS прочитает в tick. */
+@property --nextX { syntax: "<integer>"; inherits: false; initial-value: 0 }
+@property --nextY { syntax: "<integer>"; inherits: false; initial-value: 0 }
+.head {
+  border-radius: 25%;
+  --nextX: calc(var(--x) + var(--dx));
+  --nextY: calc(var(--y) + var(--dy));
+}
+</style>
+<h1>CSS / <output>0</output></h1>
+<main></main>
+<label><input name="dir" id="a" type="radio">←</label>
+<label><input name="dir" id="w" type="radio">↑</label>
+<label><input name="dir" id="s" type="radio">↓</label>
+<label><input name="dir" id="d" type="radio" checked>→</label>
+<button>Start</button>
+<script>
+const board = document.querySelector('main')
+const button = document.querySelector('button')
+const snake = [136, 135, 134]
+let food = 139
+let dir = 'd'
+let timer
+
+function draw() {
+  const dots = snake.map((n, i) => cell(n, i === 0 ? 'head' : ''))
+  if (food != null) dots.push(cell(food, 'food'))
+  board.replaceChildren(...dots)
+  document.querySelector('output').value = snake.length - 3
+}
+
+function cell(n, role) {
+  const dot = document.createElement('i')
+  dot.className = role
+  // Линии CSS Grid нумеруются с единицы, клетки игры — с нуля.
+  dot.style.setProperty('--x', n % 16 + 1)
+  dot.style.setProperty('--y', Math.floor(n / 16) + 1)
+  return dot
+}
+
+function tick() {
+  const requested = document.querySelector(':checked').id
+  if (['ad', 'da', 'ws', 'sw'].includes(dir + requested)) {
+    document.getElementById(dir).checked = true
+  } else {
+    dir = requested
+  }
+
+  const css = getComputedStyle(board.querySelector('.head'))
+  const x = Number(css.getPropertyValue('--nextX')) - 1
+  const y = Number(css.getPropertyValue('--nextY')) - 1
+  const next = 16 * y + x
+  const outside = x < 0 || x > 15 || y < 0 || y > 15
+  if (outside || snake.slice(0, -1).includes(next)) return stopGame('Crash')
+
+  snake.unshift(next)
+  if (next !== food) {
+    snake.pop()
+  } else {
+    const free = Array.from({length: 256}, (_, i) => i).filter(i => !snake.includes(i))
+    food = free[Math.floor(Math.random() * free.length)]
+  }
+  draw()
+  if (food == null) stopGame('Win')
+}
+
+function stopGame(msg) {
+  clearInterval(timer)
+  button.textContent = msg + ' / Restart'
+  button.onclick = () => location.reload()
+}
+
+button.onclick = () => {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+    button.textContent = 'Resume'
+  } else {
+    timer = setInterval(tick, 300)
+    button.textContent = 'Pause'
+  }
+}
+
+document.onkeydown = e => {
+  if (['w', 'a', 's', 'd'].includes(e.key)) document.getElementById(e.key).checked = true
+}
+draw()
+</script>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake is all you need</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<main>
+  <section>
+    <header><svg width="42" height="30" viewBox="0 0 42 30" aria-hidden="true"><path fill="currentColor" d="M0 18h6V0h24v6H12v6h24v6h6v12H30v-6h-6v-6H12v6H0z"/><path fill="white" d="M35 21h3v3h-3z"/></svg> simple-snake</header>
+    <h1>Snake is <br>all you need</h1>
+    <div class="line"><span>Engine</span><span>Wasm bytes</span></div>
+    <nav aria-label="Switch engine"></nav>
+    <p id="info">Loading engines…</p>
+  </section>
+  <article>
+    <div class="line"><div>Score <b id="score">000</b></div><button id="view">Memory [M]</button></div>
+    <canvas width="768" height="768" aria-label="Snake, 16 by 16. Move with arrows, WASD or swipe."></canvas>
+    <footer><button id="play" disabled>Start</button><span>↑ ← ↓ → &nbsp; / &nbsp; WASD</span><button id="reset">Reset [R]</button></footer>
+  </article>
+</main>
+<script type="module" src="main.js"></script>
+</html>
